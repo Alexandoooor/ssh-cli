@@ -1,0 +1,20 @@
+[package]
+name = "build_disk"
+version = "0.1.0"
+edition = "2021"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[dependencies]
+clap = { version = "4.0", features = ["derive"] }
+serde = { version = "1.0.228", features = ["derive"] }
+anyhow = "1.0"
+ansi_term = "0.12"
+regex = "1.0.0"
+ssh2 = "0.9.5"
+confy = "2.0.0"
+anstyle = "1.0.6"
+chrono = "0.4.38"
+log = "0.4.21"
+env_logger = "0.11.3"
+indicatif = "0.18.3"
