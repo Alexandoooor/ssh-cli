@@ -30,7 +30,7 @@ impl fmt::Display for Command {
         let command_str = match *self {
             Command::Config => "config",
             Command::File { .. } => "file",
-            Command::Disk => "build_disk",
+            Command::Disk => "disk",
             Command::Date => "date",
         };
         write!(f, "{}", command_str)

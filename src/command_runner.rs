@@ -3,7 +3,6 @@ use crate::config::Config;
 use crate::logging::Logger;
 use crate::node::Node;
 
-use ansi_term::Colour::Blue;
 use anyhow::{Ok, Result};
 use indicatif::{ProgressBar, ProgressStyle};
 use ssh2::Session;
@@ -14,9 +13,7 @@ use std::thread;
 
 #[derive(Debug, Clone)]
 pub struct CommandResult {
-    pub user: String,
-    pub host: String,
-    pub command: String,
+    pub header: String,
     pub output: String,
 }
 
@@ -61,9 +58,10 @@ pub fn run(nodes: Vec<Node>, config: &Config, command: Command) -> Result<()> {
             progress_bar.inc(1);
 
             CommandResult {
-                user: node.user,
-                host: host.clone(),
-                command: command_str,
+                header: format!(
+                    "<HEADER>User: {}, Host: {}, Command: {}",
+                    node.user, host, command_str
+                ),
                 output: output,
             }
         }));
@@ -78,14 +76,14 @@ pub fn run(nodes: Vec<Node>, config: &Config, command: Command) -> Result<()> {
 
     let flat_result: Vec<String> = result
         .into_iter()
-        .flat_map(|result| {
-            let mut header = format!(
-                "User: {}, Host: {}, Command: {}",
-                result.user, result.host, result.command
-            );
-            header = format!("{}", Blue.bold().paint(header));
-            let output = result.output;
-            std::iter::once(header).chain(output.lines().map(|s| s.to_string()).collect::<Vec<_>>())
+        .flat_map(|command_result| {
+            std::iter::once(command_result.header).chain(
+                command_result
+                    .output
+                    .lines()
+                    .map(|s| s.to_string())
+                    .collect::<Vec<_>>(),
+            )
         })
         .collect();
 

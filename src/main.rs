@@ -27,14 +27,14 @@ fn main() -> Result<()> {
     let config: Config = config::load_config()?;
     let args = Cli::parse();
 
-    let _ = match args.cmd {
+    let command = match args.cmd {
         Some(Command::Config) => config.dump_config(),
         Some(Command::File { path }) => log_from_file(path, &config),
         Some(cmd) => ssh_command(&config, cmd),
         _ => Err(anyhow::anyhow!("Command not found")),
     };
 
-    Ok(())
+    command
 }
 
 fn ssh_command(config: &Config, command: Command) -> Result<()> {
