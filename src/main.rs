@@ -29,15 +29,11 @@ fn main() -> Result<()> {
     let command = match args.cmd {
         Some(Command::Config) => config.dump_config(),
         Some(Command::File { path }) => log_from_file(path, &config),
-        Some(cmd) => ssh_command(&config, cmd),
+        Some(cmd) => command_runner::run(&config, cmd),
         _ => Err(anyhow::anyhow!("Command not found")),
     };
 
     command
-}
-
-fn ssh_command(config: &Config, command: Command) -> Result<()> {
-    command_runner::run(config, command)
 }
 
 fn log_from_file(path: PathBuf, config: &Config) -> Result<()> {
@@ -45,5 +41,6 @@ fn log_from_file(path: PathBuf, config: &Config) -> Result<()> {
     let file = File::open(&path).with_context(|| format!("Error reading `{}`", path.display()))?;
     let reader = BufReader::new(file);
     logger.output_lines(reader.lines().map(|l| l.expect("Bad line!")), false);
+
     Ok(())
 }
