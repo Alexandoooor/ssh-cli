@@ -1,7 +1,6 @@
 use crate::command::Command;
 use crate::config::Config;
 use crate::logging::Logger;
-use crate::node::Node;
 
 use anyhow::{Ok, Result};
 use indicatif::{ProgressBar, ProgressStyle};
@@ -17,9 +16,10 @@ pub struct CommandResult {
     pub output: String,
 }
 
-pub fn run(nodes: Vec<Node>, config: &Config, command: Command) -> Result<()> {
+pub fn run(config: &Config, command: Command) -> Result<()> {
     let logger: Logger = Logger::new(&config.log_file_path, &command);
-    let progress_bar = Arc::new(ProgressBar::new(nodes.len().try_into().unwrap()));
+
+    let progress_bar = Arc::new(ProgressBar::new(config.nodes.len().try_into().unwrap()));
     progress_bar.set_style(
         ProgressStyle::default_bar()
             .template(
@@ -31,11 +31,12 @@ pub fn run(nodes: Vec<Node>, config: &Config, command: Command) -> Result<()> {
     let progress_counter = Arc::new(Mutex::new(0));
 
     let mut threads = vec![];
-    for node in nodes {
+    for node in &config.nodes {
         let progress_bar = Arc::clone(&progress_bar);
         let progress_counter = Arc::clone(&progress_counter);
 
         let host = node.host.to_string() + ":22";
+        let node = node.clone();
 
         let command_str =
             Command::get_command(&command).expect(&format!("Invalid command: {:?}", command));

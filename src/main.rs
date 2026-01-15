@@ -13,7 +13,6 @@ mod node;
 
 use crate::command::Command;
 use crate::config::Config;
-use crate::node::Node;
 
 /// Search for a pattern in a file and display the lines that contain it.
 #[derive(Parser)]
@@ -38,22 +37,7 @@ fn main() -> Result<()> {
 }
 
 fn ssh_command(config: &Config, command: Command) -> Result<()> {
-    let nodes: Vec<Node> = vec![
-        Node {
-            user: String::from("root"),
-            host: String::from("192.168.40.10"),
-        },
-        Node {
-            user: String::from("root"),
-            host: String::from("traefik.homelab.intranet"),
-        },
-        Node {
-            user: String::from("fileshare"),
-            host: String::from("fs-1.homelab.intranet"),
-        },
-    ];
-
-    command_runner::run(nodes, config, command)
+    command_runner::run(config, command)
 }
 
 fn log_from_file(path: PathBuf, config: &Config) -> Result<()> {
